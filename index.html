@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LedgerFlow AI - Modern Tax Advisory Automation Platform</title>
+    <style>
+        :root {
+            --navy-dark: #0f172a;
+            --navy-medium: #1e293b;
+            --navy-light: #334155;
+            --bg-main: #f8fafc;
+            --bg-surface: #ffffff;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --font-stack: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-stack); }
+        body { background-color: var(--bg-main); color: var(--text-main); font-size: 14px; overflow-x: hidden; }
+        
+        /* Auth Screen Styling */
+        #auth-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; background-color: var(--navy-dark); padding: 20px; }
+        .auth-card { background: var(--bg-surface); width: 100%; max-width: 440px; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .auth-logo { font-size: 24px; font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .auth-logo span { color: var(--primary); }
+        .auth-subtitle { color: var(--text-muted); margin-bottom: 24px; font-size: 14px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 500; color: var(--navy-medium); }
+        .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; transition: border 0.2s; }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+        .auth-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 24px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; transition: all 0.2s; font-size: 14px; }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border-color); color: var(--navy-medium); }
+        .btn-secondary:hover { background: var(--bg-main); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+        .auth-hint { background: var(--bg-main); padding: 12px; border-radius: 6px; margin-top: 20px; font-size: 12px; color: var(--navy-light); border-left: 3px solid var(--primary); }
+        .auth-hint table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        .auth-hint td { padding: 2px 4px; cursor: pointer; color: var(--primary); text-decoration: underline; }
+
+        /* Main App Layout */
+        #app-container { display: none; height: 100vh; grid-template-columns: 260px 1fr; }
+        
+        /* Sidebar Navigation */
+        aside { background-color: var(--navy-dark); color: #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #1e293b; }
+        .sidebar-brand { padding: 24px; font-size: 20px; font-weight: 700; color: white; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 8px; }
+        .sidebar-brand span { color: var(--primary); }
+        .nav-list { list-style: none; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 6px; cursor: pointer; color: #94a3b8; font-weight: 500; transition: all 0.2s; }
+        .nav-item:hover, .nav-item.active { background: var(--navy-medium); color: white; }
+        .sidebar-footer { padding: 16px; background: #0b0f19; border-top: 1px solid #1e293b; font-size: 13px; }
+        .user-block { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        
+        /* Main Workspace Content Area */
+        main { display: flex; flex-direction: column; overflow-y: auto; height: 100vh; }
+        header { background: var(--bg-surface); height: 70px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; sticky: top; z-index: 50; }
+        .header-left { display: flex; align-items: center; gap: 24px; }
+        .header-title { font-size: 20px; font-weight: 600; color: var(--navy-dark); }
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        .workspace { padding: 32px; max-width: 1600px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        /* Typography & Utility Elements */
+        h2 { font-size: 22px; margin-bottom: 24px; font-weight: 600; color: var(--navy-dark); }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 32px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 24px; margin-bottom: 32px; }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+        .stat-val { font-size: 28px; font-weight: 700; color: var(--navy-dark); }
+        
+        /* Table Controls & Tables */
+        .table-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 16px; flex-wrap: wrap; }
+        .table-filters { display: flex; gap: 12px; }
+        .table-container { width: 100%; overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #f8fafc; padding: 14px 16px; font-weight: 600; color: var(--navy-medium); border-bottom: 1px solid var(--border-color); font-size: 13px; }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); color: #334155; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #f8fafc; }
+        
+        /* Badges & Status Indicators */
+        .badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .badge-success { background: var(--success-light); color: var(--success); }
+        .badge-warning { background: var(--warning-light); color: var(--warning); }
+        .badge-danger { background: var(--danger-light); color: var(--danger); }
+        .badge-info { background: #e0f2fe; color: #0369a1; }
+
+        /* Confidence Scores styling */
+        .conf-score { font-weight: 600; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+        .conf-high { color: var(--success); background: var(--success-light); }
+        .conf-med { color: var(--warning); background: var(--warning-light); }
+        .conf-low { color: var(--danger); background: var(--danger-light); }
+
+        /* Split-screen AI Verification Workspace */
+        .split-workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; height: calc(100vh - 200px); min-height: 600px; }
+        .doc-preview-panel { background: #475569; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; color: white; position: relative; overflow: hidden; }
+        .mock-pdf { background: #ffffff; color: #000; padding: 40px; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); flex-grow: 1; overflow-y: auto; font-family: Courier, monospace; font-size: 12px; line-height: 1.5; }
+        .pdf-header { border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .ocr-highlight { background: rgba(219, 234, 254, 0.7); border: 1px dashed #2563eb; position: relative; }
+        .doc-data-panel { display: flex; flex-direction: column; overflow-y: auto; gap: 20px; }
+        
+        /* Interactive Drag & Drop Area */
+        .upload-dropzone { border: 2px dashed #cbd5e1; background: #fff; padding: 40px; border-radius: 8px; text-align: center; cursor: pointer; transition: background 0.2s; }
+        .upload-dropzone:hover { background: #f1f5f9; border-color: var(--primary); }
+        .file-progress-bar { height: 6px; width: 100%; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+        .file-progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.1s; }
+
+        /* Modal windows layer */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: var(--bg-surface); width: 100%; max-width: 600px; border-radius: 8px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 16px; }
+
+        /* Toast Alerts System */
+        #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: var(--navy-dark); color: white; padding: 12px 20px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 10px; min-width: 280px; transform: translateY(50px); opacity: 0; animation: toastIn 0.3s forwards; border-left: 4px solid var(--primary); }
+        .toast.toast-success { border-left-color: var(--success); }
+        .toast.toast-error { border-left-color: var(--danger); }
+        @keyframes toastIn { to { transform: translateY(0); opacity: 1; } }
+
+        /* General UI Layout Helpers */
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .flex-gap { display: flex; gap: 12px; align-items: center; }
+        .w-full { width: 100%; }
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .text-right { text-align: right; }
+        
+        /* Client view banner */
+        .client-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 20px; border-radius: 6px; margin-bottom: 24px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Engine Area -->
+    <div id="toast-container"></div>
+
+    <!-- STARTING WORKSPACE: AUTHENTICATION CONTAINER -->
+    <div id="auth-container">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="panel-login" class="auth-card">
+            <div class="auth-logo">LedgerFlow <span>AI</span></div>
+            <div class="auth-subtitle">Automated accounting preparation for modern tax firms.</div>
+            <form id="form-login" onsubmit="handleAuthLogin(event)">
+                <div class="form-group">
+                    <label>E-Mail-Adresse</label>
+                    <input type="email" id="login-email" class="form-control" required value="advisor@ledgerflow-demo.de">
+                </div>
+                <div class="form-group">
+                    <label>Passwort</label>
+                    <input type="password" id="login-password" class="form-control" required value="Demo123!">
+                </div>
+                <div class="auth-meta">
+                    <label><input type="checkbox" checked> Angemeldet bleiben</label>
+                    <a href="#" onclick="switchAuthPanel('forgot')" style="color: var(--primary); text-decoration: none;">Passwort vergessen?</a>
+                </div>
+                <button type="submit" class="btn btn-primary">Sicher einloggen</button>
+            </form>
+            <div class="auth-hint">
+                <strong>Demo-Zugangsdaten (Klicken zum Ausfüllen):</strong>
+                <table>
+                    <tr onclick="fillAuth('admin@ledgerflow-demo.de')"><td>Admin</td><td>admin@ledgerflow-demo.de</td></tr>
+                    <tr onclick="fillAuth('advisor@ledgerflow-demo.de')"><td>Advisor</td><td>advisor@ledgerflow-demo.de</td></tr>
+                    <tr onclick="fillAuth('accountant@ledgerflow-demo.de')"><td>Accountant</td><td>accountant@ledgerflow-demo.de</td></tr>
+                    <tr onclick="fillAuth('client@ledgerflow-demo.de')"><td>Client Portal</td><td>client@ledgerflow-demo.de</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: 2FA CHALLENGE -->
+        <div id="panel-2fa" class="auth-card" style="display:none;">
+            <div class="auth-logo">Zwei-Faktor-Authentifizierung</div>
+            <div class="auth-subtitle" style="margin-bottom:16px;">Geben Sie den 6-stelligen Verifizierungscode aus Ihrer Authentifikator-App ein.</div>
+            <div class="form-group">
+                <input type="text" id="code-2fa" class="form-control" placeholder="123456" maxlength="6" style="text-align:center; font-size:24px; letter-spacing:8px;" regular>
+            </div>
+            <button type="button" onclick="verify2FACode()" class="btn btn-primary" style="margin-bottom:12px;">Verifizieren</button>
+            <button type="button" onclick="switchAuthPanel('login')" class="btn btn-secondary w-full">Zurück</button>
+        </div>
+
+        <!-- SCREEN 3: FORGOT PASSWORD -->
+        <div id="panel-forgot" class="auth-card" style="display:none;">
+            <div class="auth-logo">Passwort zurücksetzen</div>
+            <div class="auth-subtitle">Geben Sie Ihre E-Mail ein. Wir senden Ihnen Anweisungen zum Zurücksetzen.</div>
+            <div class="form-group">
+                <label>E-Mail-Adresse</label>
+                <input type="email" id="forgot-email" class="form-control" placeholder="name@firma.de">
+            </div>
+            <button type="button" onclick="handleForgotSubmit()" class="btn btn-primary" style="margin-bottom:12px;">Link anfordern</button>
+            <button type="button" onclick="switchAuthPanel('login')" class="btn btn-secondary w-full">Zurück zum Login</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP STRUCTURE CONTAINER -->
+    <div id="app-container">
+        <!-- GLOBAL APP SHELL LEFT SIDEBAR -->
+        <aside>
+            <div>
+                <div class="sidebar-brand">LedgerFlow <span>AI</span></div>
+                <ul class="nav-list" id="sidebar-menu-list">
+                    <!-- Nav items systematically configured dynamically by active user role -->
+                </ul>
+            </div>
+            <div class="sidebar-footer">
+                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight:600;">Aktive Kanzlei</div>
+                <div style="font-weight: 600; color: white; margin-bottom: 12px;">Weber &amp; Partner StB GmbH</div>
+                
+                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight:600;">Rollen-Simulator</div>
+                <select id="role-simulator-select" class="form-control" style="background: #1e293b; color: white; border-color: #334155; padding: 4px 8px; font-size: 12px; margin-bottom: 12px;" onchange="simulateRoleChange(this.value)">
+                    <option value="Admin">Kanzlei-Administrator</option>
+                    <option value="Advisor" selected>Steuerberater (Advisor)</option>
+                    <option value="Accountant">Buchhalter (Accountant)</option>
+                    <option value="Client">Mandant (Client User)</option>
+                </select>
+
+                <div class="user-block">
+                    <div class="avatar" id="shell-avatar">AW</div>
+                    <div>
+                        <div style="font-weight:600; color:white;" id="shell-username">Anna Weber</div>
+                        <div style="font-size:12px; color:var(--text-muted);" id="shell-role">Steuerberaterin</div>
+                    </div>
+                </div>
+                <a href="#" onclick="logoutApp()" style="display:block; margin-top:14px; color:var(--danger); text-decoration:none; font-size:12px; font-weight:500;">➔ Abmelden</a>
+            </div>
+        </aside>
+
+        <!-- MAIN APPLICATION ACTIONS AND CORE VIEWS CONTAINER -->
+        <main>
+            <!-- TOP WORKSPACE HEADER LAYER -->
+            <header>
+                <div class="header-left">
+                    <div class="header-title" id="page-display-title">Dashboard-Übersicht</div>
+                    <select id="global-client-selector" class="form-control" style="width: 260px;" onchange="handleGlobalClientChange(this.value)">
+                        <!-- Populated by engine data array -->
+                    </select>
+                </div>
+                <div class="header-right">
+                    <div class="flex-gap">
+                        <span class="badge badge-success" style="gap:6px;"><span style="width:8px; height:8px; background:var(--success); border-radius:50%;"></span> AI Workers Online</span>
+                        <button class="btn btn-primary" onclick="triggerDocumentUploadModal()">⚡ Dokumente hochladen</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- WORKSPACE INTERACTIVE SECTIONS VIEWPORT -->
+            <div class="workspace">
+                
+                <!-- VIEW 1: MAIN DASHBOARD OVERVIEW -->
+                <section id="view-overview" class="view-section active">
+                    <div class="grid-4" id="dashboard-stats-grid">
+                        <!-- Populated dynamically via state mapping calculations -->
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="mb-4" style="font-size:16px; font-weight:600;">Echtzeit Dokumenten-Verarbeitungs-Pipeline</h3>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Pipeline-Schritt</th>
+                                            <th>Status</th>
+                                            <th>Auslastung</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Dokumenten-Ingestion &amp; Scan</td><td><span class="badge badge-success">Aktiv</span></td><td>0 Jobs wartend</td></tr>
+                                        <tr><td>OCR Text-Extraktion Engine</td><td><span class="badge badge-success">Aktiv</span></td><td>2 Dokumente im Queue</td></tr>
+                                        <tr><td>AI Klassifizierung (SKR03/04)</td><td><span class="badge badge-success">Aktiv</span></td><td>1 Dokument im Queue</td></tr>
+                                        <tr><td>Konto-Matching Matrix Algorithm</td><td><span class="badge badge-warning">Ausgelastet</span></td><td>5 Transaktionen verzögert</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="mb-4" style="font-size:16px; font-weight:600;">Dringende Review-Pipeline (Kritische Fristen)</h3>
+                            <div class="table-container">
+                                <table id="dashboard-urgent-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Mandant</th>
+                                            <th>Beleg-Typ</th>
+                                            <th>Betrag</th>
+                                            <th>Konfidenz</th>
+                                            <th>Aktion</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody><!-- Dynamic injection --></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: CLIENT MANAGEMENT PLATFORM LAYER -->
+                <section id="view-clients" class="view-section">
+                    <div class="table-toolbar">
+                        <div class="table-filters">
+                            <input type="text" placeholder="Mandant suchen..." class="form-control" style="width: 240px;" oninput="filterClientsTable(this.value)">
+                            <select class="form-control" onchange="filterClientsByStatus(this.value)">
+                                <option value="">Alle Statuswerte</option>
+                                <option value="Aktiv">Aktiv</option>
+                                <option value="Belege fehlen">Belege fehlen</option>
+                                <option value="Review notwendig">Review notwendig</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="openCreateClientModal()">+ Neuen Mandanten anlegen</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="clients-master-table">
+                            <thead>
+                                <tr>
+                                    <th>Mandanten-Nr</th>
+                                    <th>Unternehmen</th>
+                                    <th>Rechtsform</th>
+                                    <th>Rahmen</th>
+                                    <th>Zugeordneter Buchhalter</th>
+                                    <th>Offene Reviews</th>
+                                    <th>Status</th>
+                                    <th>Aktionen</th>
+                                </tr>
+                            </thead>
+                            <tbody><!-- Dynamic injection --></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: INGESTED DOCUMENT ARCHIVE -->
+                <section id="view-documents" class="view-section">
+                    <div class="table-toolbar">
+                        <div class="table-filters">
+                            <select id="doc-filter-type" class="form-control" onchange="renderDocumentsTable()"></select>
+                            <select id="doc-filter-status" class="form-control" onchange="renderDocumentsTable()"></select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="documents-master-table">
+                            <thead>
+                                <tr>
+                                    <th>Vorschau</th>
+                                    <th>Dateiname</th>
+                                    <th>Typ</th>
+                                    <th>Kreditor / Debitor</th>
+                                    <th>Datum</th>
+                                    <th>Bruttobetrag</th>
+                                    <th>Konfidenz</th>
+                                    <th>Status</th>
+                                    <th>Aktion</th>
+                                </tr>
+                            </thead>
+                            <tbody><!-- Dynamic injection --></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: SPLIT-SCREEN AI REVIEW ENGINE PANEL -->
+                <section id="view-review" class="view-section">
+                    <div class="split-workspace" id="review-split-workspace-target">
+                        <!-- Dynamic verification UI compiled from selection index state -->
+                    </div>
+                </section>
+
+                <!-- VIEW 5: BANK MATCHING MATRIX SYSTEM -->
+                <section id="view-bank-matching" class="view-section">
+                    <div class="split-workspace">
+                        <!-- Left Panel: Transactions List -->
+                        <div class="card" style="display:flex; flex-direction:column; overflow-y:auto;">
+                            <h3 class="mb-4" style="font-size:16px;">Bankkontoumsätze (MT940/CAMT feed)</h3>
+                            <div class="table-container" style="flex-grow:1;">
+                                <table id="bank-transactions-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Datum</th>
+                                            <th>Verwendungszweck / Partner</th>
+                                            <th>Betrag</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody><!-- Dynamic injection --></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Right Panel: Intelligent Invoice Suggestions Matching -->
+                        <div class="card" id="bank-matching-action-panel" style="display:flex; flex-direction:column; overflow-y:auto;">
+                            <!-- State-based logic context rendering via selections -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: AUTOMATED BOOKING SUGGESTIONS VERIFICATION AREA -->
+                <section id="view-bookings" class="view-section">
+                    <div style="background:var(--warning-light); border-left:4px solid var(--warning); padding:12px; margin-bottom:20px; border-radius:4px; font-size:13px; color:#92400e;">
+                        ⚠️ <strong>KI-Generierungshinweis:</strong> Buchungsvorschläge basieren auf historischen Kontierungsmustern und Kanzleihistorie. Änderungen müssen vor dem DATEV-Export menschlich validiert werden.
+                    </div>
+                    <div class="table-container">
+                        <table id="bookings-master-table">
+                            <thead>
+                                <tr>
+                                    <th>Beleg</th>
+                                    <th>Gegenpartei</th>
+                                    <th>Soll-Konto</th>
+                                    <th>Haben-Konto</th>
+                                    <th>BU-Schl.</th>
+                                    <th>Betrag</th>
+                                    <th>Konfidenz</th>
+                                    <th>Status</th>
+                                    <th style="text-align:right;">Aktionen</th>
+                                </tr>
+                            </thead>
+                            <tbody><!-- Dynamic injection --></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 7: DATEV EXPORT DISPATCH COMPONENT -->
+                <section id="view-exports" class="view-section">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="mb-4" style="font-size:16px; font-weight:600;">DATEV Kassenbuch / Buchungsstapel Export-Konfiguration</h3>
+                            <div class="form-group">
+                                <label>Ziel-Mandant</label>
+                                <input type="text" id="export-client-name-display" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Abrechnungszeitraum</label>
+                                <select class="form-control" id="export-period-select">
+                                    <option value="Januar 2026">Januar 2026</option>
+                                    <option value="Februar 2026">Februar 2026</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Export-Optionen</label>
+                                <label style="display:flex; gap:8px; font-weight:normal; margin-top:6px;">
+                                    <input type="checkbox" id="export-param-festschreibung" checked> Buchungen festschreiben (DATEV-Konformitätskennzeichen setzen)
+                                </label>
+                            </div>
+                            <button class="btn btn-success w-full mt-4" onclick="executeDatevDataValidation()">Exportvalidierung ausführen</button>
+                        </div>
+
+                        <div class="card" id="export-validation-results-card" style="display:none;">
+                            <!-- Injected validation states analysis reports -->
+                        </div>
+                    </div>
+
+                    <div class="card" id="export-preview-master-card" style="display:none; margin-top:24px;">
+                        <div class="flex-between mb-4">
+                            <h3 style="font-size:16px; font-weight:600;">Vorschau DATEV-Format Datensätze (CSV-Stapelstruktur)</h3>
+                            <button class="btn btn-primary" onclick="triggerClientSideCsvDownload()">📥 DATEV-CSV-Datei herunterladen</button>
+                        </div>
+                        <div class="table-container">
+                            <table id="export-preview-table">
+                                <thead>
+                                    <tr>
+                                        <th>Umsatz</th>
+                                        <th>S/H</th>
+                                        <th>Konto</th>
+                                        <th>Gegenkonto</th>
+                                        <th>BU-Schl</th>
+                                        <th>Belegdatum</th>
+                                        <th>Belegfeld 1</th>
+                                        <th>Buchungstext</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- Compiled from application state structure --></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 8: HISTORICAL COMPLIANCE AUDIT LOGGING -->
+                <section id="view-audit" class="view-section">
+                    <div class="table-toolbar">
+                        <input type="text" placeholder="Audit-Trail filtern..." class="form-control" style="width:300px;" oninput="filterAuditLogsTable(this.value)">
+                    </div>
+                    <div class="table-container">
+                        <table id="audit-log-master-table">
+                            <thead>
+                                <tr>
+                                    <th>Zeitstempel</th>
+                                    <th>Benutzer</th>
+                                    <th>Rolle</th>
+                                    <th>Aktion / Ereignis</th>
+                                    <th>Entität</th>
+                                    <th>Vorheriger Wert</th>
+                                    <th>Neuer Wert</th>
+                                </tr>
+                            </thead>
+                            <tbody><!-- Dynamic injection --></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 9: CLIENT-SIDE SUBMISSION PORTAL -->
+                <section id="view-client-portal" class="view-section">
+                    <div class="client-banner">
+                        <span>👋 Willkommen im LedgerFlow Mandantenportal – Gesicherte Zone</span>
+                        <span class="badge badge-info" id="client-portal-active-name">Mandant: Laden...</span>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 class="mb-4" style="font-size:16px;">Dokumenten-Upload &amp; Zuweisung</h3>
+                            <div class="form-group">
+                                <label>Buchungsmonat / Wirtschaftsjahr</label>
+                                <select class="form-control" id="client-upload-period">
+                                    <option value="Januar 2026">Januar 2026</option>
+                                    <option value="Februar 2026">Februar 2026</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Belegkreis / Zuordnung</label>
+                                <select class="form-control" id="client-upload-category">
+                                    <option value="Eingangsrechnung">Eingangsrechnungen (Kreditoren)</option>
+                                    <option value="Ausgangsrechnung">Ausgangsrechnungen (Debitoren)</option>
+                                    <option value="Kassenbeleg">Kassenbelege / Quittungen</option>
+                                    <option value="Sonstiges">Sonstige Verträge &amp; Dokumente</option>
+                                </select>
+                            </div>
+                            <div class="upload-dropzone" onclick="triggerClientPortalSimulatedUpload()">
+                                <div style="font-size:32px; margin-bottom:12px;">📁</div>
+                                <strong style="color:var(--primary);">Klicken Sie hier, um Dateien auszuwählen</strong> oder ZIP / PDF hierher ziehen.
+                                <p style="font-size:12px; color:var(--text-muted); margin-top:8px;">Unterstützte Formate: PDF, ZIP, JPG, PNG, TIFF. Maximale Paketgröße: 150 MB.</p>
+                            </div>
+                            <div id="client-portal-upload-progress-container" style="display:none; margin-top:20px;">
+                                <div class="flex-between"><span id="client-upload-status-text" style="font-weight:500;">Hochladen...</span><span id="client-upload-pct">0%</span></div>
+                                <div class="file-progress-bar"><div class="file-progress-fill" id="client-upload-progress-fill"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="mb-4" style="font-size:16px;">Nachrichten &amp; Rückfragen Ihrer Kanzlei</h3>
+                            <div style="background:#fff7ed; border-left:4px solid var(--warning); padding:12px; border-radius:4px; margin-bottom:16px; font-size:13px;">
+                                <div style="font-weight:600; color:#c2410c; margin-bottom:4px;">Rückfrage zu Beleg: RE-2026-0099 (Bürobedarf Hamburg)</div>
+                                <p style="color:#7c2d12;">"Der Rechnungsbetrag weicht von der regulären monatlichen Pauschale ab. Liegt hier ein Einmalbezug vor oder wurde ein Rabattcode vergessen? Bitte um kurze Freigabe."</p>
+                                <div style="margin-top:10px; display:flex; gap:8px;">
+                                    <input type="text" placeholder="Antwort eingeben..." class="form-control" style="background:white;">
+                                    <button class="btn btn-primary" onclick="showNotification('Antwort an Kanzlei übermittelt.', 'success')">Senden</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL POPUP BACKDROP INGESTION FRAMEWORK -->
+    <div class="modal-overlay" id="global-app-modal-overlay">
+        <!-- MODAL DYNAMIC SUB-CONTENT: 1. UPLOAD PIPELINE -->
+        <div class="modal-content" id="modal-content-upload" style="display:none;">
+            <h3 class="mb-4" style="font-size:18px;">Dokumente in Pipeline einspeisen</h3>
+            <div class="upload-dropzone" onclick="executeAppSimulatedUploadSequence()">
+                <div style="font-size:36px; margin-bottom:12px;">📥</div>
+                <strong>Klicken Sie hier, um Dateien oder Ordnerstrukturen auszuwählen</strong>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Simuliert den Import von Mandantendokumenten in die Kanzlei-Verarbeitungspipeline.</p>
+            </div>
+            <div id="app-upload-progress-container" style="display:none; margin-top:20px;">
+                <div class="flex-between"><span id="app-upload-status-text" style="font-weight:500; font-size:13px;">Verarbeite...</span><span id="app-upload-pct">0%</span></div>
+                <div class="file-progress-bar"><div class="file-progress-fill" id="app-upload-progress-fill"></div></div>
+                <ul id="app-upload-pipeline-steps" style="margin-top:14px; font-size:12px; list-style:none; display:flex; flex-direction:column; gap:6px; color:var(--text-muted);">
+                    <li id="step-virus">⚪ Antiviren-Scan läuft...</li>
+                    <li id="step-ocr">⚪ OCR-Text-Extraktion läuft...</li>
+                    <li id="step-ai">⚪ KI-Konto-Klassifizierung läuft...</li>
+                </ul>
+            </div>
+            <div class="modal-footer"><button class="btn btn-secondary" onclick="closeActiveAppModal()">Schließen</button></div>
+        </div>
+
+        <!-- MODAL DYNAMIC SUB-CONTENT: 2. CLIENT CREATION -->
+        <div class="modal-content" id="modal-content-create-client" style="display:none;">
+            <h3 class="mb-4" style="font-size:18px;">Neuen Kanzleimandanten anlegen</h3>
+            <div class="grid-2" style="margin-bottom:0; gap:16px;">
+                <div class="form-group"><label>Firmenname</label><input type="text" id="new-client-name" class="form-control" placeholder="Müller GmbH"></div>
+                <div class="form-group"><label>Mandanten-Nummer</label><input type="text" id="new-client-number" class="form-control" placeholder="10254"></div>
+                <div class="form-group"><label>Rechtsform</label><input type="text" id="new-client-type" class="form-control" placeholder="GmbH"></div>
+                <div class="form-group">
+                    <label>Kontenrahmen</label>
+                    <select id="new-client-framework" class="form-control"><option value="SKR03">SKR03</option><option value="SKR04">SKR04</option></select>
+                </div>
+            </div>
+            <div class="form-group"><label>Zugeordneter Sachbearbeiter</label><input type="text" id="new-client-staff" class="form-control" value="Anna Weber"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeActiveAppModal()">Abbrechen</button>
+                <button class="btn btn-primary" onclick="processClientCreationSubmit()">Mandant speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE PLATFORM SCRIPT ENGINE CODE -->
+    <script>
+        // MOCK DATABASE APPLICATION GLOBAL STATE
+        const db = {
+            clients: [
+                { id: "c1", number: "10034", name: "Müller Maschinenbau GmbH", type: "GmbH", framework: "SKR03", staff: "Anna Weber", openReviews: 3, status: "Review notwendig" },
+                { id: "c2", number: "10045", name: "Berlin Digital Commerce UG", type: "UG", framework: "SKR04", staff: "Marcus Becker", openReviews: 0, status: "Aktiv" },
+                { id: "c3", number: "10089", name: "Schmidt Elektrotechnik GmbH", type: "GmbH", framework: "SKR03", staff: "Sabine Richter", openReviews: 5, status: "Belege fehlen" },
+                { id: "c4", number: "10112", name: "Rheinblick Immobilien GmbH", type: "GmbH", framework: "SKR04", staff: "Anna Weber", openReviews: 1, status: "Review notwendig" },
+                { id: "c5", number: "10144", name: "Fischer Gastronomie KG", type: "KG", framework: "SKR03", staff: "Marcus Becker", openReviews: 0, status: "Aktiv" },
+                { id: "c6", number: "10190", name: "Hamburg Logistics Solutions GmbH", type: "GmbH", framework: "SKR04", staff: "Sabine Richter", openReviews: 0, status: "Aktiv" },
+                { id: "c7", number: "10210", name: "Evers &amp; Sohn Bedachungen", type: "e.K.", framework: "SKR03", staff: "Anna Weber", openReviews: 0, status: "Aktiv" },
+                { id: "c8", number: "10222", name: "NextGen Software Dev GmbH", type: "GmbH", framework: "SKR04", staff: "Marcus Becker", openReviews: 2, status: "Review notwendig" }
+            ],
+            documents: [
+                { id: "d1", clientId: "c1", filename: "ER-2026-88392.pdf", type: "Eingangsrechnung", partner: "Bürobedarf Hamburg GmbH", date: "2026-01-12", gross: 1249.50, net: 1050.00, vat: 199.50, vatRate: 19, confidence: 98, status: "Needs Review", iban: "DE89370400440532013000", bic: "WELADED1HAM", accountSuggested: "4930 Bürobedarf", matchId: "b1" },
+                { id: "d2", clientId: "c1", filename: "AR-2026-0012.pdf", type: "Ausgangsrechnung", partner: "Krupp Heavy Industries GmbH", date: "2026-01-14", gross: 8925.00, net: 7500.00, vat: 1425.00, vatRate: 19, confidence: 95, status: "Needs Review", iban: "DE44200300001122334455", bic: "DBEUTDEDBBB", accountSuggested: "8400 Erlöse 19%", matchId: "b2" },
+                { id: "d3", clientId: "c1", filename: "Tankquittung_Aral.png", type: "Quittung", partner: "Aral Station Berlin", date: "2026-01-15", gross: 85.00, net: 71.43, vat: 13.57, vatRate: 19, confidence: 64, status: "Needs Review", iban: "", bic: "", accountSuggested: "4530 Laufende Kfz-Kosten", matchId: "" },
+                { id: "d4", clientId: "c2", filename: "Telekom_Januar.pdf", type: "Eingangsrechnung", partner: "Deutsche Telekom AG", date: "2026-01-10", gross: 178.50, net: 150.00, vat: 28.50, vatRate: 19, confidence: 99, status: "Approved", iban: "DE12500500009988776655", bic: "TELEDED1BON", accountSuggested: "6805 Internet/Telefon", matchId: "" }
+            ],
+            bankTransactions: [
+                { id: "b1", clientId: "c1", date: "2026-01-16", partner: "BÜROBEDARF HAM GMBH", reference: "RE-2026-88392", amount: -1249.50, iban: "DE89370400440532013000", status: "Probable Match" },
+                { id: "b2", clientId: "c1", date: "2026-01-18", partner: "KRUPP HEAVY IND", reference: "GUTSCHRIFT INVOICE AR-2026-0012", amount: 8925.00, iban: "DE44200300001122334455", status: "Exact Match" },
+                { id: "b3", clientId: "c1", date: "2026-01-20", partner: "Finanzamt Berlin", reference: "UST-VORANMELDUNG DE112233445", amount: -4320.00, iban: "DE11200300000000112233", status: "No Match" }
+            ],
+            bookings: [
+                { id: "bk1", clientId: "c1", docFile: "ER-2026-88392.pdf", partner: "Bürobedarf Hamburg GmbH", date: "2026-01-12", gross: 1249.50, debit: "4930 Bürobedarf", credit: "1600 Verbindlichkeiten", taxCode: "V19", confidence: 98, status: "Ausstehend" },
+                { id: "bk2", clientId: "c1", docFile: "AR-2026-0012.pdf", partner: "Krupp Heavy Industries GmbH", date: "2026-01-14", gross: 8925.00, debit: "1400 Forderungen", credit: "8400 Erlöse 19%", taxCode: "M19", confidence: 95, status: "Ausstehend" }
+            ],
+            auditLogs: [
+                { timestamp: "2026-07-19 20:14:02", user: "Anna Weber", role: "Advisor", action: "System-Login", entity: "Authentifizierung", prev: "-", new: "Erfolgreich via 2FA IP 192.168.10.45" }
+            ]
+        };
+
+        // APPLICATION RUNTIME CONFIGURATION ARCHITECTURE
+        let currentRole = "Advisor";
+        let activeClient = "c1";
+        let activeView = "overview";
+        let documentSelectedReviewIndex = 0;
+        let selectedBankTransactionId = "b1";
+
+        // APP INIT
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeClientSelectorOptions();
+            syncSidebarMenuNavigationTree();
+            renderAppActiveWorkspaceView();
+        });
+
+        // NOTIFICATION ENGINE SYSTEM
+        function showNotification(msg, status = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${status}`;
+            toast.innerHTML = `<span>${status === 'success' ? '✓' : '⚠️'}</span><div>${msg}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 4000);
+        }
+
+        // AUTH SECURITY FLOW CONTROLLERS
+        function switchAuthPanel(panelId) {
+            document.getElementById('panel-login').style.display = 'none';
+            document.getElementById('panel-2fa').style.display = 'none';
+            document.getElementById('panel-forgot').style.display = 'none';
+            document.getElementById(`panel-${panelId}`).style.display = 'block';
+        }
+
+        function fillAuth(email) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = "Demo123!";
+        }
+
+        function handleAuthLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            
+            if(email.includes('admin')) currentRole = "Admin";
+            else if(email.includes('accountant')) currentRole = "Accountant";
+            else if(email.includes('client')) currentRole = "Client";
+            else currentRole = "Advisor";
+
+            switchAuthPanel('2fa');
+            showNotification("Zwei-Faktor-Code an Mobiltelefon übermittelt.", "success");
+        }
+
+        function verify2FACode() {
+            document.getElementById('auth-container').style.display = 'none';
+            document.getElementById('app-container').style.display = 'grid';
+            document.getElementById('role-simulator-select').value = currentRole;
+            simulateRoleChange(currentRole);
+            logAuditEvent("Erfolgreicher Kanzlei-Login", "User Session", "-", `Zugeordnet als ${currentRole}`);
+            showNotification("Authentifizierung abgeschlossen. Willkommen.", "success");
+        }
+
+        function handleForgotSubmit() {
+            showNotification("Zurücksetzungscode per Mail versendet.", "success");
+            switchAuthPanel('login');
+        }
+
+        function logoutApp() {
+            document.getElementById('app-container').style.display = 'none';
+            document.getElementById('auth-container').style.display = 'flex';
+            switchAuthPanel('login');
+            showNotification("Sicher abgemeldet.", "success");
+        }
+
+        // DYNAMIC STATE CALCULATION AND ENGINE RENDERING FUNCTIONS
+        function initializeClientSelectorOptions() {
+            const selector = document.getElementById('global-client-selector');
+            selector.innerHTML = db.clients.map(c => `<option value="${c.id}">${c.number} - ${c.name} (${c.framework})</option>`).join('');
+            selector.value = activeClient;
+        }
+
+        function handleGlobalClientChange(val) {
+            activeClient = val;
+            logAuditEvent("Mandantenkontext geändert", "Workspace", "-", `Gewählter Mandant ID: ${val}`);
+            renderAppActiveWorkspaceView();
+        }
+
+        function simulateRoleChange(role) {
+            currentRole = role;
+            const profile = {
+                Admin: { name: "Max Mustermann", roleTitle: "Kanzlei-Administrator", av: "MM" },
+                Advisor: { name: "Anna Weber", roleTitle: "Steuerberaterin", av: "AW" },
+                Accountant: { name: "Marcus Becker", roleTitle: "Finanzbuchhalter", av: "MB" },
+                Client: { name: "Dieter Müller", roleTitle: "Geschäftsführer Mandant", av: "DM" }
+            }[role];
+
+            document.getElementById('shell-username').innerText = profile.name;
+            document.getElementById('shell-role').innerText = profile.roleTitle;
+            document.getElementById('shell-avatar').innerText = profile.av;
+
+            syncSidebarMenuNavigationTree();
+
+            if (role === "Client") {
+                navigateToSectionView("client-portal");
+            } else {
+                navigateToSectionView("overview");
+            }
+        }
+
+        function syncSidebarMenuNavigationTree() {
+            const list = document.getElementById('sidebar-menu-list');
+            const items = [
+                { id: "overview", label: "Overview", roles: ["Admin", "Advisor", "Accountant"] },
+                { id: "clients", label: "Clients", roles: ["Admin", "Advisor"] },
+                { id: "documents", label: "Documents", roles: ["Admin", "Advisor", "Accountant"] },
+                { id: "review", label: "Review Queue", roles: ["Admin", "Advisor", "Accountant"] },
+                { id: "bank-matching", label: "Bank Matching", roles: ["Admin", "Advisor", "Accountant"] },
+                { id: "bookings", label: "Bookings", roles: ["Admin", "Advisor", "Accountant"] },
+                { id: "exports", label: "Exports", roles: ["Admin", "Advisor"] },
+                { id: "audit", label: "Audit Log", roles: ["Admin", "Advisor"] },
+                { id: "client-portal", label: "Client Portal Zone", roles: ["Client"] }
+            ];
+
+            list.innerHTML = items
+                .filter(i => i.roles.includes(currentRole))
+                .map(i => `<li class="nav-item ${activeView === i.id ? 'active' : ''}" onclick="navigateToSectionView('${i.id}')">📂 ${i.label}</li>`)
+                .join('');
+        }
+
+        function navigateToSectionView(viewId) {
+            activeView = viewId;
+            
+            // Standardizing header titles across specific components
+            const titleMap = {
+                overview: "Kanzlei Dashboard-Übersicht",
+                clients: "Mandantenstammverwaltung",
+                documents: "Belegarchiv &amp; Pipeline",
+                review: "KI Validierungs-Workspace",
+                "bank-matching": "Bank-Matching &amp; Abgleich-Matrix",
+                bookings: "Buchungsvorschlagsfreigabe",
+                exports: "DATEV Datenservice Exportzentrum",
+                audit: "Revisionssichere Compliance Audit Logs",
+                "client-portal": "LedgerFlow Mandanten-Uploadportal"
+            };
+            document.getElementById('page-display-title').innerHTML = titleMap[viewId] || "Workspace";
+
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            const targetView = document.getElementById(`view-${viewId}`);
+            if(targetView) targetView.classList.add('active');
+
+            syncSidebarMenuNavigationTree();
+            renderAppActiveWorkspaceView();
+        }
+
+        function renderAppActiveWorkspaceView() {
+            switch(activeView) {
+                case "overview": renderOverviewDashboardDataGrid(); break;
+                case "clients": renderClientsMasterTable(); break;
+                case "documents": renderDocumentsTable(); break;
+                case "review": renderSplitScreenAiReviewEngine(); break;
+                case "bank-matching": renderBankMatchingMatrix(); break;
+                case "bookings": renderBookingSuggestionsTable(); break;
+                case "exports": configureAndDisplayExportContext(); break;
+                case "audit": renderAuditTrailsGrid(); break;
+                case "client-portal": renderClientPortalDashboardConfig(); break;
+            }
+        }
+
+        // WORKSPACE AREA INDEPENDENT CONTROLLER LOGIC RENDERING
+        function renderOverviewDashboardDataGrid() {
+            const grid = document.getElementById('dashboard-stats-grid');
+            const activeClientName = db.clients.find(c => c.id === activeClient)?.name || "Kein Mandant gewählt";
+            
+            grid.innerHTML = `
+                <div class="card"><div class="stat-label">Aktiver Mandant</div><div style="font-size:16px; font-weight:700; color:var(--primary); margin-top:8px;">${activeClientName}</div></div>
+                <div class="card"><div class="stat-label">Dokumente diesen Monat</div><div class="stat-val">${db.documents.length + 245}</div></div>
+                <div class="card"><div class="stat-label">Auszustehende KI-Validierungen</div><div class="stat-val" style="color:var(--warning);">${db.documents.filter(d=>d.status==='Needs Review').length}</div></div>
+                <div class="card"><div class="stat-label">AI Extraktionsgenauigkeit Ø</div><div class="stat-val" style="color:var(--success);">94.8%</div></div>
+            `;
+
+            const urgentTableBody = document.querySelector('#dashboard-urgent-table tbody');
+            const urgentDocs = db.documents.filter(d => d.status === 'Needs Review');
+            if(urgentDocs.length === 0) {
+                urgentTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Keine offenen Reviews vorhanden.</td></tr>`;
+            } else {
+                urgentTableBody.innerHTML = urgentDocs.map(d => {
+                    const clientName = db.clients.find(c => c.id === d.clientId)?.name || "Unbekannt";
+                    return `
+                        <tr>
+                            <td><strong>${clientName}</strong></td>
+                            <td>${d.type}</td>
+                            <td>${d.gross.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</td>
+                            <td><span class="conf-score ${d.confidence > 80 ? 'conf-high':'conf-low'}">${d.confidence}%</span></td>
+                            <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="navigateToSectionView('review')">Prüfen</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderClientsMasterTable() {
+            const tbody = document.querySelector('#clients-master-table tbody');
+            tbody.innerHTML = db.clients.map(c => `
+                <tr>
+                    <td><code>${c.number}</code></td>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.type}</td>
+                    <td><span class="badge badge-info">${c.framework}</span></td>
+                    <td>${c.staff}</td>
+                    <td><span class="badge ${c.openReviews > 0 ? 'badge-warning':'badge-success'}">${c.openReviews} Reviews</span></td>
+                    <td><span class="badge ${c.status==='Aktiv'?'badge-success':'badge-warning'}">${c.status}</span></td>
+                    <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="selectClientDirectly('${c.id}')">Auswählen</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectClientDirectly(id) {
+            document.getElementById('global-client-selector').value = id;
+            handleGlobalClientChange(id);
+            showNotification("Mandant ausgewählt und geladen.", "success");
+        }
+
+        function filterClientsTable(query) {
+            const rows = document.querySelectorAll('#clients-master-table tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function filterClientsByStatus(val) {
+            const rows = document.querySelectorAll('#clients-master-table tbody tr');
+            rows.forEach(r => {
+                if(!val) { r.style.display = ''; return; }
+                r.style.display = r.innerText.includes(val) ? '' : 'none';
+            });
+        }
+
+        function renderDocumentsTable() {
+            const tbody = document.querySelector('#documents-master-table tbody');
+            const filtered = db.documents.filter(d => d.clientId === activeClient);
+            
+            // Generate standard functional diagnostic options inline
+            const typeFilter = document.getElementById('doc-filter-type');
+            if (typeFilter && typeFilter.children.length === 0) {
+                typeFilter.innerHTML = '<option value="">Alle Belegkreise</option><option>Eingangsrechnung</option><option>Ausgangsrechnung</option><option>Quittung</option>';
+                const statFilter = document.getElementById('doc-filter-status');
+                statFilter.innerHTML = '<option value="">Alle Statuswerte</option><option>Needs Review</option><option>Approved</option>';
+            }
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:30px;">Keine Dokumente für diesen Mandanten im aktuellen Abrechnungszeitraum vorhanden.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((d, index) => `
+                <tr>
+                    <td><div style="width:30px; height:40px; background:#e2e8f0; border:1px solid #cbd5e1; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#64748b;">PDF</div></td>
+                    <td><code>${d.filename}</code></td>
+                    <td><span class="badge badge-info">${d.type}</span></td>
+                    <td><strong>${d.partner}</strong></td>
+                    <td>${d.date}</td>
+                    <td><strong>${d.gross.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</strong></td>
+                    <td><span class="conf-score ${d.confidence > 80 ? 'conf-high' : d.confidence > 60 ? 'conf-med' : 'conf-low'}">${d.confidence}%</span></td>
+                    <td><span class="badge ${d.status==='Approved'?'badge-success':'badge-warning'}">${d.status}</span></td>
+                    <td><button class="btn btn-primary" style="padding:4px 8px; font-size:12px;" onclick="openInvoiceInReviewEngine(${index})">KI Review</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function openInvoiceInReviewEngine(index) {
+            documentSelectedReviewIndex = index;
+            navigateToSectionView("review");
+        }
+
+        // VERIFICATION ENGINE INTERFACE MATRIX DEFINITION
+        function renderSplitScreenAiReviewEngine() {
+            const target = document.getElementById('review-split-workspace-target');
+            const clientDocs = db.documents.filter(d => d.clientId === activeClient);
+            const doc = clientDocs[documentSelectedReviewIndex];
+
+            if(!doc) {
+                target.innerHTML = `<div class="card w-full" style="grid-column: span 2; text-align:center; padding:40px; color:var(--text-muted);">Keine ausstehenden KI-Validierungen für diesen Mandanten vorhanden.</div>`;
+                return;
+            }
+
+            const activeClientObj = db.clients.find(c => c.id === activeClient);
+            const accountsDropdownOptions = activeClientObj?.framework === "SKR03" 
+                ? `<option value="4930 Bürobedarf" selected>4930 Bürobedarf</option><option value="4530 Laufende Kfz-Kosten">4530 Laufende Kfz-Kosten</option>`
+                : `<option value="6815 Bürobedarf" selected>6815 Bürobedarf</option><option value="6530 Laufende Kfz-Kosten">6530 Laufende Kfz-Kosten</option>`;
+
+            target.innerHTML = `
+                <!-- LEFT SCREEN COMPONENT: DOCUMENT CONTENT PATTERN GENERATION -->
+                <div class="doc-preview-panel">
+                    <div class="flex-between mb-4">
+                        <span style="font-weight:600; font-size:13px;">📄 VORSCHAU: ${doc.filename}</span>
+                        <div class="flex-gap">
+                            <button class="btn btn-secondary" style="padding:2px 8px; color:white; border-color:#64748b;" onclick="showNotification('Zoom vergrößert', 'success')">+</button>
+                            <button class="btn btn-secondary" style="padding:2px 8px; color:white; border-color:#64748b;" onclick="showNotification('Zoom verkleinert', 'success')">-</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mock-pdf">
+                        <div class="pdf-header">
+                            <div><strong>${doc.partner}</strong><br>Industriestraße 45<br>20095 Hamburg</div>
+                            <div style="text-align:right;"><strong>RECHNUNG</strong><br>Datum: ${doc.date}</div>
+                        </div>
+                        <div style="margin-bottom:40px;">
+                            <strong>An Mandant:</strong><br>
+                            ${activeClientObj?.name}<br>
+                            Finanzbuchhaltung Zeitraum: Januar 2026
+                        </div>
+                        <table style="width:100%; margin-bottom:4px; font-family:Courier, monospace;">
+                            <thead>
+                                <tr style="border-bottom:1px solid #000;"><th style="background:transparent; padding:4px 0;">Pos</th><th style="background:transparent;">Beschreibung</th><th style="background:transparent; text-align:right;">Betrag</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td style="padding:4px 0;">1</td><td>Kanzleimaterial &amp; Spezialpapier A4</td><td style="text-align:right;">${doc.net.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</td></tr>
+                            </tbody>
+                        </table>
+                        <div style="margin-top:30px; border-top: 1px solid #ccc; padding-top:8px; text-align:right; font-size:14px;">
+                            Netto: ${doc.net.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}<br>
+                            +19% USt: ${doc.vat.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}<br>
+                            <span class="ocr-highlight"><strong>BRUTTO GESAMT: ${doc.gross.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</strong></span>
+                        </div>
+                        <div style="margin-top:60px; font-size:10px; color:#555;">
+                            IBAN des Rechnungsstellers: <span class="ocr-highlight">${doc.iban || 'N/A'}</span><br>
+                            BIC: ${doc.bic || 'N/A'}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT SCREEN COMPONENT: DATA EXTRACTION VALUES CONFIGURATION -->
+                <div class="doc-data-panel">
+                    <div class="card">
+                        <div class="flex-between mb-4">
+                            <h3 style="font-size:16px; font-weight:600;">KI extrahierte Rechnungsmerkmale</h3>
+                            <span class="badge ${doc.confidence > 80 ? 'badge-success':'badge-warning'}">Gesamtkonfidenz: ${doc.confidence}%</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="flex-between"><label>Kreditor / Partner</label><span class="conf-score conf-high">99%</span></div>
+                            <input type="text" id="review-field-partner" class="form-control" value="${doc.partner}">
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:0; gap:16px;">
+                            <div class="form-group">
+                                <div class="flex-between"><label>Rechnungsdatum</label><span class="conf-score conf-high">98%</span></div>
+                                <input type="date" id="review-field-date" class="form-control" value="${doc.date}">
+                            </div>
+                            <div class="form-group">
+                                <div class="flex-between"><label>Bruttobetrag (€)</label><span class="conf-score conf-high">99%</span></div>
+                                <input type="number" step="0.01" id="review-field-gross" class="form-control" value="${doc.gross}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="flex-between"><label>Erkanntes Bankkonto (IBAN)</label><span class="conf-score ${doc.iban ? 'conf-high':'conf-low'}">${doc.iban ? '94%':'0%'}</span></div>
+                            <input type="text" id="review-field-iban" class="form-control" value="${doc.iban}">
+                        </div>
+
+                        <div class="form-group">
+                            <div class="flex-between"><label>Zugeordnetes Aufwandskonto (${activeClientObj?.framework})</label><span class="conf-score conf-med">88%</span></div>
+                            <select id="review-field-account" class="form-control">
+                                ${accountsDropdownOptions}
+                            </select>
+                        </div>
+
+                        <div style="background:#f1f5f9; padding:12px; border-radius:6px; margin-bottom:16px; font-size:12px;">
+                            💡 <strong>Klassifizierungsbegründung:</strong> Textmerkmale verweisen auf Verbrauchsmaterialien. Lieferantenhistorie der Kanzlei bestätigt präzedierte Buchungen auf dieses Sachkonto.
+                        </div>
+
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn btn-success" style="flex-grow:1;" onclick="processAiReviewApprovalAction('Approved')">Beleg &amp; Daten freigeben</button>
+                            <button class="btn btn-danger" onclick="processAiReviewApprovalAction('Rejected')">Zurückweisen</button>
+                            <button class="btn btn-secondary" onclick="processAiReviewApprovalAction('Clarification')">Mandantenrückfrage</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function processAiReviewApprovalAction(targetStatus) {
+            const clientDocs = db.documents.filter(d => d.clientId === activeClient);
+            const doc = clientDocs[documentSelectedReviewIndex];
+            
+            if(doc) {
+                // Read corrected values directly back into mock state database
+                doc.partner = document.getElementById('review-field-partner').value;
+                doc.date = document.getElementById('review-field-date').value;
+                doc.gross = parseFloat(document.getElementById('review-field-gross').value);
+                doc.iban = document.getElementById('review-field-iban').value;
+                doc.accountSuggested = document.getElementById('review-field-account').value;
+                doc.status = targetStatus === 'Approved' ? 'Approved' : 'Needs Review';
+                
+                logAuditEvent("KI Belegprüfung durchgeführt", "Belegprozessor", `${doc.filename}`, `Status geändert auf: ${targetStatus}`);
+                showNotification(`Dokument-Status aktualisiert auf: ${targetStatus}`, "success");
+                
+                // Advance to next index if exists
+                if(documentSelectedReviewIndex < clientDocs.length - 1) {
+                    documentSelectedReviewIndex++;
+                } else {
+                    documentSelectedReviewIndex = 0;
+                }
+                renderAppActiveWorkspaceView();
+            }
+        }
+
+        // BANK RECONCILIATION MATCHING INTERACTION ARCHITECTURE
+        function renderBankMatchingMatrix() {
+            const tbody = document.querySelector('#bank-transactions-table tbody');
+            const filteredTrans = db.bankTransactions.filter(b => b.clientId === activeClient);
+
+            if(filteredTrans.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">Keine Bankbewegungen vorhanden.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredTrans.map(b => `
+                <tr style="cursor:pointer; ${selectedBankTransactionId === b.id ? 'background:#eff6ff;' : ''}" onclick="selectBankTransactionRow('${b.id}')">
+                    <td><small>${b.date}</small></td>
+                    <td><strong>${b.partner}</strong><br><span style="font-size:11px; color:var(--text-muted);">${b.reference}</span></td>
+                    <td style="color:${b.amount < 0 ? '#b91c1c':'#15803d'}; font-weight:700;">${b.amount.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</td>
+                    <td><span class="badge ${b.status==='Exact Match'||b.status==='Ausgeglichen'?'badge-success':'badge-warning'}">${b.status}</span></td>
+                </tr>
+            `).join('');
+
+            renderBankMatchingSuggestionsPane();
+        }
+
+        function selectBankTransactionRow(id) {
+            selectedBankTransactionId = id;
+            renderBankMatchingMatrix();
+        }
+
+        function renderBankMatchingSuggestionsPane() {
+            const pane = document.getElementById('bank-matching-action-panel');
+            const currentTrans = db.bankTransactions.find(b => b.id === selectedBankTransactionId);
+
+            if(!currentTrans) {
+                pane.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:40px;">Wählen Sie links eine Transaktion aus.</p>`;
+                return;
+            }
+
+            if(currentTrans.status === "Ausgeglichen") {
+                pane.innerHTML = `
+                    <div style="text-align:center; padding:45px 20px;">
+                        <span style="font-size:48px; color:var(--success);">✓</span>
+                        <h4 style="margin-top:16px; font-size:16px;">Umsatz erfolgreich ausgeglichen</h4>
+                        <p style="color:var(--text-muted); font-size:13px; margin-top:8px;">Transaktionszuordnung ist revisionssicher fixiert.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Cross-reference document match calculations simulating backend index hits
+            const matchedDoc = db.documents.find(d => d.clientId === activeClient && d.matchId === currentTrans.id);
+
+            if(matchedDoc) {
+                pane.innerHTML = `
+                    <h3 class="mb-4" style="font-size:16px;">Intelligenter Zuordnungsvorschlag</h3>
+                    <div style="background:#f8fafc; border:1px solid var(--border-color); padding:16px; border-radius:6px; margin-bottom:20px;">
+                        <div class="flex-between mb-2"><strong>Erkanntes Dokument vorhanden</strong> <span class="badge badge-success">Beste Übereinstimmung</span></div>
+                        <p style="font-size:13px;">Datei: <code>${matchedDoc.filename}</code></p>
+                        <p style="font-size:13px;">Aussteller: <strong>${matchedDoc.partner}</strong></p>
+                        <p style="font-size:13px;">Belegdatum: ${matchedDoc.date}</p>
+                        <p style="font-size:14px; margin-top:8px;">Betrag Beleg: <strong>${matchedDoc.gross.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</strong></p>
+                    </div>
+
+                    <div style="background:#eff6ff; padding:12px; border-radius:6px; font-size:12px; margin-bottom:20px; color:#1e40af;">
+                        ⚙️ <strong>Abgleichlogik-Gewichtung:</strong><br>
+                        • Betragskongruenz (+40 Punkte)<br>
+                        • IBAN Identifikation (+25 Punkte)<br>
+                        • Verwendungszweck-Analytik (+25 Punkte)<br>
+                        <strong>Übereinstimmungs-Score: 98%</strong>
+                    </div>
+
+                    <div style="display:flex; gap:12px;">
+                        <button class="btn btn-success w-full" onclick="executeBankTransactionMatchApproval()">Verknüpfung bestätigen (Ausgleichen)</button>
+                        <button class="btn btn-danger" onclick="showNotification('Match abgelehnt', 'error')">Verwerfen</button>
+                    </div>
+                `;
+            } else {
+                pane.innerHTML = `
+                    <h3 class="mb-4" style="font-size:16px;">Intelligenter Zuordnungsvorschlag</h3>
+                    <div style="text-align:center; color:var(--text-muted); padding:30px 0;">
+                         Kein passender Beleg automatisch ermittelt.
+                    </div>
+                    <button class="btn btn-secondary w-full" onclick="showNotification('Manueller Belegabgleich geladen','success')">🔍 Manuelle Belegsuche öffnen</button>
+                `;
+            }
+        }
+
+        function executeBankTransactionMatchApproval() {
+            const currentTrans = db.bankTransactions.find(b => b.id === selectedBankTransactionId);
+            if(currentTrans) {
+                currentTrans.status = "Ausgeglichen";
+                logAuditEvent("Bankkontoumsatz ausgeglichen", "Finanz-Reconciliation", `Transaktion ${currentTrans.id}`, "Zugeordnet zu Beleg via Freigabe");
+                showNotification("Zahlung erfolgreich mit Beleg ausgeglichen.", "success");
+                renderBankMatchingMatrix();
+            }
+        }
+
+        // BOOKING SUGGESTIONS GENERATION MATRIX AND TABLE
+        function renderBookingSuggestionsTable() {
+            const tbody = document.querySelector('#bookings-master-table tbody');
+            const filtered = db.bookings.filter(b => b.clientId === activeClient);
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:20px;">Keine Buchungsvorschläge verbleibend.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(b => `
+                <tr>
+                    <td><code>${b.docFile}</code></td>
+                    <td><strong>${b.partner}</strong></td>
+                    <td><input type="text" class="form-control" style="width:140px; padding:4px 8px;" value="${b.debit}"></td>
+                    <td><input type="text" class="form-control" style="width:140px; padding:4px 8px;" value="${b.credit}"></td>
+                    <td><code>${b.taxCode}</code></td>
+                    <td><strong>${b.gross.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</strong></td>
+                    <td><span class="conf-score conf-high">${b.confidence}%</span></td>
+                    <td><span class="badge badge-warning">${b.status}</span></td>
+                    <td style="text-align:right;">
+                        <div style="display:inline-flex; gap:4px;">
+                            <button class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="approveBookingDirectly('${b.id}')">OK</button>
+                            <button class="btn btn-danger" style="padding:4px 8px; font-size:12px;" onclick="rejectBookingDirectly('${b.id}')">X</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approveBookingDirectly(id) {
+            db.bookings = db.bookings.filter(b => b.id !== id);
+            logAuditEvent("Buchungsvorschlag freigegeben", "Konto-Zuweisung Engine", `Buchungs-ID ${id}`, "Umsatz feststellungsbereit");
+            showNotification("Buchung freigegeben für DATEV Bereitstellung.", "success");
+            renderBookingSuggestionsTable();
+        }
+
+        function rejectBookingDirectly(id) {
+            db.bookings = db.bookings.filter(b => b.id !== id);
+            logAuditEvent("Buchungsvorschlag abgelehnt", "Konto-Zuweisung Engine", `Buchungs-ID ${id}`, "Zur manuellen Nachbearbeitung deklariert");
+            showNotification("Vorschlag verworfen.", "error");
+            renderBookingSuggestionsTable();
+        }
+
+        // EXPORT ENGINE PRE-VALIDATION AND GENERATOR INTERACTION LOGIC
+        function configureAndDisplayExportContext() {
+            const clientObj = db.clients.find(c => c.id === activeClient);
+            document.getElementById('export-client-name-display').value = clientObj ? `${clientObj.number} - ${clientObj.name}` : "";
+        }
+
+        function executeDatevDataValidation() {
+            const resultsCard = document.getElementById('export-validation-results-card');
+            const previewCard = document.getElementById('export-preview-master-card');
+            
+            resultsCard.style.display = "block";
+            previewCard.style.display = "block";
+
+            // Compile mock status analysis checks reports context
+            resultsCard.innerHTML = `
+                <h3 class="mb-4" style="font-size:16px; font-weight:600;">DATEV Validierungsbericht</h3>
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; font-size:13px;">
+                    <li style="color:var(--success);">✓ Stammdaten-Validierung vollständig (USt-IdNr vorhanden)</li>
+                    <li style="color:var(--success);">✓ Kontenrahmenkonsistenz validiert</li>
+                    <li style="color:var(--warning);">⚠️ 1 Dokument besitzt niedrigen AI Confidence Score (Tankquittung_Aral.png)</li>
+                    <li style="color:var(--danger);">❌ 1 Bankumsatz ist unkontiert (Finanzamt Berlin Umsatz)</li>
+                </ul>
+                <p style="margin-top:14px; font-size:12px; color:var(--text-muted);">Sie können den Export trotz Warnungen generieren. Unvollständige Zuordnungen werden im DATEV-Fehlerstapel ausgegeben.</p>
+            `;
+
+            // Compile tabular layout matrix structure for preview rows mapping state
+            const previewTbody = document.querySelector('#export-preview-table tbody');
+            const clientDocs = db.documents.filter(d => d.clientId === activeClient);
+            
+            previewTbody.innerHTML = clientDocs.map(d => {
+                const accountsSplit = d.accountSuggested.split(' ');
+                const accountNum = accountsSplit[0];
+                return `
+                    <tr>
+                        <td><strong>${d.gross.toFixed(2)}</strong></td>
+                        <td>${d.type === 'Ausgangsrechnung' ? 'H':'S'}</td>
+                        <td>${accountNum}</td>
+                        <td>${d.type === 'Ausgangsrechnung' ? '1400':'1600'}</td>
+                        <td>${d.vatRate === 19 ? 'V19':''}</td>
+                        <td>${d.date.replace(/-/g,'')}</td>
+                        <td>RE-2026</td>
+                        <td>${d.partner}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function triggerClientSideCsvDownload() {
+            // Functional string composition generating localized downloadable structure
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Umsatz;Soll/Haben;Konto;Gegenkonto;BU-Schluessel;Belegdatum;Belegfeld1;Buchungstext\r\n";
+            
+            const clientDocs = db.documents.filter(d => d.clientId === activeClient);
+            clientDocs.forEach(d => {
+                const accountNum = d.accountSuggested.split(' ')[0];
+                const sh = d.type === 'Ausgangsrechnung' ? 'H' : 'S';
+                const contr = d.type === 'Ausgangsrechnung' ? '1400' : '1600';
+                csvContent += `${d.gross};${sh};${accountNum};${contr};19;${d.date.replace(/-/g,'')};RE-2026;${d.partner}\r\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `DATEV_EXTF_EXPORT_${activeClient}_2026.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            logAuditEvent("DATEV EXTF Exportpaket generiert", "Kanzleiexport Engine", `Mandant ${activeClient}`, "CSV-Download lokal über Browser kompiliert");
+            showNotification("DATEV CSV erfolgreich exportiert.", "success");
+        }
+
+        // AUDIT LOG MANAGEMENT SYSTEMS CONTROLLER
+        function logAuditEvent(action, entity, prevVal, newVal) {
+            const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            db.auditLogs.unshift({
+                timestamp: now,
+                user: "Anna Weber",
+                role: currentRole,
+                action: action,
+                entity: entity,
+                prev: prevVal,
+                new: newVal
+            });
+        }
+
+        function renderAuditTrailsGrid() {
+            const tbody = document.querySelector('#audit-log-master-table tbody');
+            tbody.innerHTML = db.auditLogs.map(l => `
+                <tr>
+                    <td><small><code>${l.timestamp}</code></small></td>
+                    <td><strong>${l.user}</strong></td>
+                    <td><span class="badge badge-info">${l.role}</span></td>
+                    <td><strong>${l.action}</strong></td>
+                    <td><code>${l.entity}</code></td>
+                    <td><small style="color:var(--text-muted);">${l.prev}</small></td>
+                    <td><small style="color:var(--success); font-weight:500;">${l.new}</small></td>
+                </tr>
+            `).join('');
+        }
+
+        function filterAuditLogsTable(query) {
+            const rows = document.querySelectorAll('#audit-log-master-table tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        // CLIENT PORTAL AREA STATE MANAGEMENT
+        function renderClientPortalDashboardConfig() {
+            const activeClientObj = db.clients.find(c => c.id === activeClient);
+            document.getElementById('client-portal-active-name').innerText = `Mandant: ${activeClientObj ? activeClientObj.name : "Unbekannt"}`;
+        }
+
+        function triggerClientPortalSimulatedUpload() {
+            const progressContainer = document.getElementById('client-portal-upload-progress-container');
+            const progressFill = document.getElementById('client-portal-progress-fill');
+            const pctText = document.getElementById('client-upload-pct');
+            const statusText = document.getElementById('client-upload-status-text');
+
+            progressContainer.style.display = 'block';
+            let pct = 0;
+            
+            const interval = setInterval(() => {
+                pct += 10;
+                document.getElementById('client-upload-progress-fill').style.width = `${pct}%`;
+                pctText.innerText = `${pct}%`;
+                
+                if (pct === 40) statusText.innerText = "Virenanalyse aktiv...";
+                if (pct === 80) statusText.innerText = "Übertragungsverschlüsselung...";
+
+                if(pct >= 100) {
+                    clearInterval(interval);
+                    showNotification("Belegpaket sicher im Kanzlei-Postfach hinterlegt.", "success");
+                    // Insert custom transaction artifact directly back into database array structure
+                    db.documents.push({
+                        id: "d" + (db.documents.length + 1),
+                        clientId: activeClient,
+                        filename: "Kundenbeleg_Upload_Portal.pdf",
+                        type: "Eingangsrechnung",
+                        partner: "Externer Dienstleister GmbH",
+                        date: "2026-01-19",
+                        gross: 440.30,
+                        net: 370.00,
+                        vat: 70.30,
+                        vatRate: 19,
+                        confidence: 91,
+                        status: "Needs Review",
+                        iban: "",
+                        bic: "",
+                        accountSuggested: "4930 Bürobedarf",
+                        matchId: ""
+                    });
+                    progressContainer.style.display = 'none';
+                }
+            }, 150);
+        }
+
+        // MODAL CONFIGURATOR INTERACTIVE INTERFACES
+        function triggerDocumentUploadModal() {
+            document.getElementById('global-app-modal-overlay').style.display = 'flex';
+            document.getElementById('modal-content-upload').style.display = 'block';
+            document.getElementById('modal-content-create-client').style.display = 'none';
+        }
+
+        function openCreateClientModal() {
+            document.getElementById('global-app-modal-overlay').style.display = 'flex';
+            document.getElementById('modal-content-upload').style.display = 'none';
+            document.getElementById('modal-content-create-client').style.display = 'block';
+        }
+
+        function closeActiveAppModal() {
+            document.getElementById('global-app-modal-overlay').style.display = 'none';
+            // Reset upload bars if left active
+            document.getElementById('app-upload-progress-container').style.display = 'none';
+        }
+
+        function executeAppSimulatedUploadSequence() {
+            const container = document.getElementById('app-upload-progress-container');
+            const fill = document.getElementById('app-upload-progress-fill');
+            const pctText = document.getElementById('app-upload-pct');
+            
+            container.style.display = 'block';
+            let pct = 0;
+
+            const interval = setInterval(() => {
+                pct += 5;
+                fill.style.width = `${pct}%`;
+                pctText.innerText = `${pct}%`;
+
+                if(pct === 30) document.getElementById('step-virus').innerText = "✅ Antiviren-Scan abgeschlossen";
+                if(pct === 65) document.getElementById('step-ocr').innerText = "✅ OCR-Text-Extraktion abgeschlossen";
+                if(pct === 90) document.getElementById('step-ai').innerText = "✅ KI-Konto-Klassifizierung abgeschlossen";
+
+                if(pct >= 100) {
+                    clearInterval(interval);
+                    showNotification("ZIP-Archiv erfolgreich verarbeitet. 1 Beleg zur Review-Warteschlange hinzugefügt.", "success");
+                    closeActiveAppModal();
+                    renderAppActiveWorkspaceView();
+                }
+            }, 80);
+        }
+
+        function processClientCreationSubmit() {
+            const name = document.getElementById('new-client-name').value;
+            const num = document.getElementById('new-client-number').value;
+            const type = document.getElementById('new-client-type').value;
+            const framework = document.getElementById('new-client-framework').value;
+            const staff = document.getElementById('new-client-staff').value;
+
+            if(!name || !num) {
+                showNotification("Bitte füllen Sie alle Pflichtfelder aus.", "error");
+                return;
+            }
+
+            db.clients.push({
+                id: "c" + (db.clients.length + 1),
+                number: num,
+                name: name,
+                type: type,
+                framework: framework,
+                staff: staff,
+                openReviews: 0,
+                status: "Aktiv"
+            });
+
+            initializeClientSelectorOptions();
+            showNotification("Neuer Mandant erfolgreich angelegt.", "success");
+            closeActiveAppModal();
+            renderAppActiveWorkspaceView();
+        }
+    </script>
+</body>
+</html>
